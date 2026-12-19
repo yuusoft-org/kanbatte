@@ -31,6 +31,7 @@
   "scripts": {
     "kanbatte": "bun run src/cli.js",
     "setup": "bun run src/cli.js",
+    "test": "bun test",
     "test:agent": "bun run src/agent/agent.js",
     "lint": "bunx prettier src -c",
     "lint:fix": "bunx prettier src -w"
