@@ -54,13 +54,24 @@ export const createTaskService = (deps) => {
     const frontmatter = frontmatterMatch[1];
     const metadata = load(frontmatter);
 
+    if (!metadata || typeof metadata !== "object") {
+      throw new Error(`Invalid frontmatter in ${filePath}`);
+    }
+
+    // Task files invite hand-editing, so a field can come back as the
+    // wrong type (title: 123, labels: bug). Normalise here, once, so one
+    // such file cannot crash the whole listing further down.
     return {
       taskId,
-      title: metadata.title,
-      status: metadata.status,
-      priority: metadata.priority,
-      assignee: metadata.assignee || "",
-      labels: metadata.labels || [],
+      title: String(metadata.title ?? ""),
+      status: String(metadata.status ?? ""),
+      priority: String(metadata.priority ?? ""),
+      assignee: String(metadata.assignee ?? ""),
+      labels: Array.isArray(metadata.labels)
+        ? metadata.labels.map(String)
+        : metadata.labels == null
+          ? []
+          : [String(metadata.labels)],
     };
   };
 
@@ -89,7 +100,7 @@ export const createTaskService = (deps) => {
       const typePath = join(tasksPath, type);
       const numericFolders = fs
         .readdirSync(typePath, { withFileTypes: true })
-        .filter((dirent) => dirent.isDirectory() && /^\d{3}$/.test(dirent.name))
+        .filter((dirent) => dirent.isDirectory() && /^\d{3,}$/.test(dirent.name))
         .map((dirent) => dirent.name)
         .sort((a, b) => parseInt(a) - parseInt(b));
 

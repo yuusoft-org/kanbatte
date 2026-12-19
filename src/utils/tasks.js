@@ -1,4 +1,5 @@
 import { join } from "path";
+import { dump } from "js-yaml";
 
 /**
  * Validates and formats priority value
@@ -28,22 +29,29 @@ export const formatLabels = (labelsString) => {
  * Generates markdown content for a task file
  */
 export const generateTaskContent = (title, description, priority, assignee, labelsList) => {
-  const yamlFrontmatter = [
+  // dump quotes values that need it, so a title with ": " or a newline
+  // cannot break the frontmatter or add keys of its own. flowLevel keeps
+  // labels in the [a, b] shape existing task files already use.
+  const frontmatter = dump(
+    {
+      title,
+      status: "todo",
+      priority,
+      assignee: assignee || "",
+      labels: labelsList || [],
+    },
+    { flowLevel: 1 },
+  );
+
+  return [
     "---",
-    `title: ${title}`,
-    "status: todo",
-    `priority: ${priority}`,
-    `assignee: ${assignee || ""}`,
-    `labels: [${(labelsList || []).join(", ")}]`,
-    "---",
+    frontmatter + "---",
     "",
     "# Description",
     "",
     description || "",
     "",
-  ];
-
-  return yamlFrontmatter.join("\n");
+  ].join("\n");
 };
 
 /**
